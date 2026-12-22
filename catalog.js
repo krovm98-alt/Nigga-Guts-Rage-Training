@@ -1099,6 +1099,38 @@
       },
     ],
   );
+  // Distinct machines require distinct histories and weight conventions.
+  // Never transfer the 63–68 kg back-extension machine load to the 45° bench.
+  items.push(
+    {
+      id: "back_extension_45",
+      name: "Гиперэкстензия 45° с дополнительным весом",
+      group: "Спина",
+      equipment: "свой вес",
+      unit: "дополнительный вес",
+      reference: "Ранее выполнялось с блином 5 кг; запись пользователя требует сверки",
+      weight: null,
+      reps: 10,
+      goal: "Закрепить технику и 2 повтора в запасе",
+      status: "требует калибровки",
+      requiresConfirmation: true,
+      warning: "Записывай только внешний вес блина. Масса тела не прибавляется. Не путай с гиперэкстензией в грузоблочном тренажёре.",
+    },
+    {
+      id: "lever_seated_leg_press",
+      name: "Рычажный жим ногами сидя (блины)",
+      group: "Ноги",
+      equipment: "тренажёр / блок",
+      unit: "сумма блинов на рычагах",
+      reference: "Пользователь показал тренажёр; рабочая нагрузка не подтверждена",
+      weight: null,
+      reps: 10,
+      goal: "Подобрать нагрузку на конкретном рычажном тренажёре",
+      status: "требует калибровки",
+      requiresConfirmation: true,
+      warning: "Учитывай сумму установленных блинов без массы механизма. Не переносить килограммы с жима ногами 45°.",
+    },
+  );
   const related = {
     db_bench: ["incline_db_bench", "db_fly"],
     incline_db_bench: ["db_bench"],
