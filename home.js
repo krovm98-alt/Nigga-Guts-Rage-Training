@@ -418,3 +418,53 @@ function renderWorkoutAnalysis(result) {
   }
   return box;
 }
+
+/* Read-only on-device audit: no upload, no changes to past workouts. */
+el("auditButton").onclick = () => {
+  const box = el("auditResult");
+  box.replaceChildren();
+  let audit;
+  try { audit = TrainingAudit.summarize(DDXStore.history()); }
+  catch (err) { box.textContent = "Аудит недоступен: " + err.message; return; }
+  const header = document.createElement("p");
+  header.textContent = audit.sessions + " тренировок · " + audit.workSets +
+    " фактических рабочих подходов · " + audit.exercises + " упражнений";
+  box.append(header);
+  if (!audit.items.length) {
+    const p = document.createElement("p");
+    p.textContent = "Завершённых рабочих подходов пока нет.";
+    box.append(p);
+    return;
+  }
+  for(const item of audit.items) {
+    const row = document.createElement("div");
+    row.className="session";
+    const title=document.createElement("strong");
+    title.textContent=item.name;
+    const fact=document.createElement("small");
+    fact.textContent="Последний факт: "+item.lastWeight+" кг × "+item.lastReps+
+      " · сложность "+(item.effort||"не указана")+"/6 · "+
+      new Date(item.start).toLocaleDateString("ru-RU")+
+      " · единицы: "+item.unit;
+    row.append(title,fact);
+    if(item.mismatched || item.pain || item.inconsistent || !item.completed || item.effort>=5) {
+      const warn=document.createElement("p");
+      warn.textContent="Проверить: "+[
+        item.mismatched&&"единицы/тренажёр отличаются",
+        item.pain&&"есть отметка о дискомфорте",
+        item.inconsistent&&"разные веса в подходах",
+        !item.completed&&"неполный объём",
+        item.effort>=5&&"высокое усилие — не повышать автоматически"
+      ].filter(Boolean).join("; ");
+      row.append(warn);
+    }
+    box.append(row);
+  }
+  if(audit.unknown.length) {
+    const warning=document.createElement("p");
+    warning.textContent="Неопознанные упражнения в истории ("+audit.unknown.length+
+      "): "+audit.unknown.map(x=>x.name).join("; ")+
+      ". Проверь корректность названий через редактор истории.";
+    box.append(warning);
+  }
+};
