@@ -9,7 +9,7 @@ test("Monday offers three program variants, loads barbell Custom without touchin
   await expect(page.locator("a.option")).toHaveCount(3);
   await page.getByRole("link",{name:/Акцент на штангу/}).click();
   await expect(page.locator(".plan-panel")).toContainText("рабочих подходов");
-  expect(await page.evaluate(()=>S.variant)).toBe("push.barbell");
+  await expect.poll(()=>page.evaluate(()=>typeof S==="undefined"?null:S.variant)).toBe("push.barbell");
   expect(await page.evaluate(()=>EX.some(e=>e.exerciseId==="barbell_bench"))).toBe(true);
   await page.goto("push.html");
   expect(await page.evaluate(()=>EX.some(e=>e.id==="dbbench"))).toBe(true);
