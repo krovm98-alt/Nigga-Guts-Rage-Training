@@ -73,6 +73,26 @@
     S.cards = layoutCards();
     if (save()) location.reload();
   }
+  // Apply a selected weekday variant only to an empty, unstarted Custom.
+  // Never replace an active workout, archived record or existing draft.
+  const choice = new URLSearchParams(location.search).get("variant");
+  if (choice && choice !== S.variant) {
+    const [day,style] = choice.split(".");
+    const selected = AdaptivePlan.variant(day,style);
+    if (!selected) {
+      const warning = document.createElement("p");
+      warning.textContent = "Неизвестный вариант программы.";
+      panel.append(warning);
+    } else if (S.start || S.end || EX.some(e => e.type === "sets")) {
+      const warning = document.createElement("p");
+      warning.setAttribute("role","status");
+      warning.textContent = "У тебя уже есть Custom-тренировка. Мы не заменили её. Заверши текущую или открой новую тренировку, прежде чем выбирать другой вариант.";
+      panel.append(warning);
+    } else {
+      S.variant = choice;
+      appendPlan(selected.plan, day.toUpperCase()+" · "+selected.label);
+    }
+  }
   const options = document.createElement("details");
   options.className = "plan-editor";
   const summary = document.createElement("summary");

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#20252C">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="theme.css">
+  <title>ВЫБРАТЬ ФОРМАТ · NGR</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;color:#f2f2f2;background:#0b0e12;font:15px/1.5 system-ui,sans-serif}
+    main{max-width:660px;margin:auto;padding:20px 16px 70px}
+    a{color:inherit;text-decoration:none}
+    .back{display:inline-block;color:#d9aab1;margin-bottom:12px}
+    .eyebrow{letter-spacing:.13em;color:#d74c60;font-size:12px;font-weight:800}
+    h1{font-size:30px;line-height:1.13}
+    .option{display:block;background:linear-gradient(145deg,#272e38,#171b21);border:1px solid #49515d;border-radius:13px;margin:12px 0;padding:17px}
+    .option:focus-visible{outline:2px solid #e34d66;outline-offset:3px}
+    .option strong{display:block;font-size:21px}
+    .option small{color:#e06b80;font-weight:700}
+    .option p{color:#bac1ca;margin:6px 0}
+    .disclaimer{border-left:3px solid #b51e2c;background:#1a1e26;padding:12px;color:#c5c8cf}
+    .direct{display:inline-block;padding:11px 0;color:#e3a8b2}
+  </style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← ГЛАВНАЯ</a>
+<div class="eyebrow">NIGGA GUTS RAGE TRAINING</div>
+<h1 id="heading">ВЫБЕРИ ФОРМАТ ТРЕНИРОВКИ</h1>
+<p>Три варианта одного тренировочного дня. История и прогресс каждого упражнения общие для всех вариантов.</p>
+<div id="choices"></div>
+<div class="disclaimer">Вес подставляется из твоих результатов, если они доступны. Для новых тренажёров ориентир предварительный — проверь нагрузку. Уже начатый Custom-план не перезаписывается.</div>
+<p><a class="direct" id="classic" href="push.html">Открыть классическую тренировку →</a></p>
+</main>
+<script src="storage.js"></script>
+<script src="catalog.js"></script>
+<script src="adaptive-plan.js"></script>
+<script>
+(function(){
+  const q = new URLSearchParams(location.search);
+  const day = ["push","pull","legs"].includes(q.get("day")) ? q.get("day") : "push";
+  const names = {push:"ГРУДЬ + ТРИЦЕПС",pull:"СПИНА + БИЦЕПС + ПРЕСС",legs:"НОГИ + ДЕЛЬТЫ"};
+  document.getElementById("heading").textContent=names[day];
+  document.getElementById("classic").href=day+".html";
+  for(const [style,data] of Object.entries(AdaptivePlan.dayVariants[day])){
+    const a=document.createElement("a");a.className="option";
+    // After an archived Custom session, launch a fresh draft without
+    // touching its historical record. Never discard an active Custom draft.
+    let finished=false;
+    try {
+      const current=JSON.parse(localStorage.getItem(DDXStore.sessionKey("custom"))||"null");
+      finished=!!current?.end;
+    } catch {}
+    a.href="custom.html?"+(finished?"new=1&":"")+"variant="+encodeURIComponent(day+"."+style);
+    const type=document.createElement("small");type.textContent="ПРОГРАММА "+(day.toUpperCase());
+    const name=document.createElement("strong");name.textContent=data.label;
+    const desc=document.createElement("p");desc.textContent=data.description;
+    const count=document.createElement("p");
+    count.textContent=data.plan.length+" упражнений · "+data.plan.reduce((n,r)=>n+r[1],0)+" рабочих подходов · редактируется";
+    a.append(type,name,desc,count);document.getElementById("choices").append(a);
+  }
+})();
+</script>
+</body>
+</html>

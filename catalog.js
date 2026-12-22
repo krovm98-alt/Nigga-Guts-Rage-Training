@@ -213,17 +213,17 @@
     },
     {
       id: "back_extension_machine",
-      name: "Гиперэкстензия в тренажёре",
+      name: "Гиперэкстензия в грузоблочном тренажёре",
       group: "Спина",
       equipment: "тренажёр / блок",
       unit: "показание конкретного тренажёра",
-      reference: "63×10",
-      weight: 63.0,
+      reference: "В старом каталоге 63×10; не подтверждено для конкретного пользователя",
+      weight: null,
       reps: 10,
-      goal: "68×10 → 73",
-      status: "активное",
-      requiresConfirmation: false,
-      warning: "",
+      goal: "Проверить реальный вес на данном тренажёре",
+      status: "требует калибровки",
+      requiresConfirmation: true,
+      warning: "Не использовать прежние 63–68 кг без фактической истории этого тренажёра; гиперэкстензия 45° учитывается отдельно.",
     },
     {
       id: "shrug_machine",
@@ -1098,6 +1098,38 @@
         warning: "0 кг означает без дополнительной нагрузки.",
       },
     ],
+  );
+  // Distinct machines require distinct histories and weight conventions.
+  // Never transfer the 63–68 kg back-extension machine load to the 45° bench.
+  items.push(
+    {
+      id: "back_extension_45",
+      name: "Гиперэкстензия 45° с дополнительным весом",
+      group: "Спина",
+      equipment: "свой вес",
+      unit: "дополнительный вес",
+      reference: "Ранее выполнялось с блином 5 кг; запись пользователя требует сверки",
+      weight: null,
+      reps: 10,
+      goal: "Закрепить технику и 2 повтора в запасе",
+      status: "требует калибровки",
+      requiresConfirmation: true,
+      warning: "Записывай только внешний вес блина. Масса тела не прибавляется. Не путай с гиперэкстензией в грузоблочном тренажёре.",
+    },
+    {
+      id: "lever_seated_leg_press",
+      name: "Рычажный жим ногами сидя (блины)",
+      group: "Ноги",
+      equipment: "тренажёр / блок",
+      unit: "сумма блинов на рычагах",
+      reference: "Пользователь показал тренажёр; рабочая нагрузка не подтверждена",
+      weight: null,
+      reps: 10,
+      goal: "Подобрать нагрузку на конкретном рычажном тренажёре",
+      status: "требует калибровки",
+      requiresConfirmation: true,
+      warning: "Учитывай сумму установленных блинов без массы механизма. Не переносить килограммы с жима ногами 45°.",
+    },
   );
   const related = {
     db_bench: ["incline_db_bench", "db_fly"],

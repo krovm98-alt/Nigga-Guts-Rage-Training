@@ -63,7 +63,8 @@ test("catalog filters and favorites, sheet fits narrow viewport", async ({
   await expect(chosen).toHaveCount(1);
   await chosen.click();
   await expect
-    .poll(() => page.evaluate(() => EX.filter((e) => e.type === "sets").length))
+    .poll(() => page.evaluate(() =>
+      typeof EX === "undefined" ? 0 : EX.filter((e) => e.type === "sets").length))
     .toBe(1);
   await page.getByRole("button", { name: "УПРАЖНЕНИЯ", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

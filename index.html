@@ -510,14 +510,14 @@
         </div>
         <div class="metric"><b id="last">—</b><span>ПОСЛЕДНЯЯ</span></div>
       </div>
-      <h2>НАЧАТЬ ТРЕНИРОВКУ</h2>
-      <a class="card" href="push.html"
+      <h2>НАЧАТЬ ТРЕНИРОВКУ</h2><p>Выбери день, затем формат: свободные веса, штанга или тренажёры. Классический план тоже доступен.</p>
+      <a class="card" href="day-options.html?day=push"
         ><small>ПОНЕДЕЛЬНИК</small><strong>ГРУДЬ + ТРИЦЕПС</strong>
         <p>Жимы гантелей · сведение · трицепс · без плеч</p></a
-      ><a class="card" href="pull.html"
+      ><a class="card" href="day-options.html?day=pull"
         ><small>СРЕДА / ЧЕТВЕРГ</small><strong>СПИНА + БИЦЕПС + ПРЕСС</strong>
         <p>Вертикальная и горизонтальная тяга · бицепс · пресс</p></a
-      ><a class="card" href="legs.html"
+      ><a class="card" href="day-options.html?day=legs"
         ><small>ПЯТНИЦА / СУББОТА</small><strong>НОГИ + ДЕЛЬТЫ</strong>
         <p>Присед → румынская тяга → тренажёры → дельты</p></a
       >
@@ -529,7 +529,7 @@
         ><small>СТАТИСТИКА</small><strong>ГРАФИКИ ПРОГРЕССИИ →</strong>
         <p>Рабочие веса · объём · история каждого упражнения</p></a
       >
-      <h2>ИСТОРИЯ</h2>
+      <h2>АУДИТ РАБОЧИХ ВЕСОВ</h2><p class="muted">Сводка строится из фактической истории на этом устройстве. Исходные ориентиры каталога не считаются выполненными подходами.</p><button id="auditButton" class="secondary">ПОКАЗАТЬ ПОСЛЕДНИЕ ФАКТИЧЕСКИЕ ВЕСА</button><div id="auditResult" role="status" aria-live="polite"></div><h2>ИСТОРИЯ</h2>
       <div id="history" class="empty">
         Пока нет завершённых тренировок. После нажатия «Завершить тренировку»
         результат появится здесь.
@@ -543,8 +543,16 @@
           регулярно и храни её вне приложения.
         </p>
       </div>
-      <button id="export">СКАЧАТЬ РЕЗЕРВНУЮ КОПИЮ JSON</button
-      ><label class="filebtn"
+      <button id="export">СКАЧАТЬ РЕЗЕРВНУЮ КОПИЮ JSON</button>
+      <button id="shareBackup" class="secondary">ПОДЕЛИТЬСЯ JSON</button>
+      <button id="copyBackup" class="secondary">КОПИРОВАТЬ JSON</button>
+      <details id="manualBackup" class="notice">
+        <summary>Показать резервную копию для ручного копирования</summary>
+        <p>Если Android блокирует скачивание и отправку файла, скопируй JSON отсюда. Не вставляй его в импорт без необходимости.</p>
+        <textarea id="backupText" readonly aria-label="Резервная копия JSON" style="width:100%;min-height:180px;resize:vertical;overflow-wrap:anywhere"></textarea>
+        <button id="selectBackup" class="secondary">ВЫДЕЛИТЬ ВЕСЬ JSON</button>
+      </details>
+      <label class="filebtn"
         >ВОССТАНОВИТЬ ИЗ JSON<input
           id="import"
           type="file"
@@ -571,6 +579,7 @@
     <script src="adaptive-plan.js"></script>
     <script src="seed-workout.js"></script>
     <script src="workout-analysis.js"></script>
+    <script src="training-audit.js"></script>
     <script src="home.js"></script>
   </body>
 </html>

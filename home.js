@@ -129,19 +129,93 @@ function allData() {
   }
   return data;
 }
+// All export methods read the SAME localStorage as the visible Journal.
+// They are read-only and never clear, migrate or import stored history.
+function backupPayload() {
+  const data = allData();
+  const records = DDXStore.history(); // fail loudly if the archive is corrupt
+  const text = JSON.stringify(data, null, 2);
+  return {
+    text,
+    name: "training-backup-" + new Date().toISOString().slice(0, 10) + ".json",
+    count: records.length,
+  };
+}
+function backupStatus(message) {
+  el("importStatus").textContent = message;
+}
+function revealBackup(text) {
+  const panel = el("manualBackup");
+  el("backupText").value = text;
+  panel.open = true;
+  return el("backupText");
+}
+el("manualBackup").addEventListener("toggle", () => {
+  if (el("manualBackup").open && !el("backupText").value) {
+    try { revealBackup(backupPayload().text); }
+    catch (err) { backupStatus("Ошибка чтения истории: " + err.message); }
+  }
+});
+el("selectBackup").onclick = () => {
+  const field = el("backupText");
+  try { if (!field.value) field.value = backupPayload().text; }
+  catch (err) { backupStatus("Ошибка чтения истории: " + err.message); return; }
+  field.focus();
+  field.select();
+  field.setSelectionRange(0, field.value.length);
+  backupStatus("JSON выделен. Используй системную команду «Копировать».");
+};
 el("export").onclick = () => {
-  const blob = new Blob([JSON.stringify(allData(), null, 2)], {
-    type: "application/json",
-  });
+  let payload;
+  try { payload = backupPayload(); }
+  catch (err) { backupStatus("Экспорт невозможен: " + err.message); return; }
+  const blob = new Blob([payload.text], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download =
-    "training-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.download = payload.name;
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  backupStatus("Запрошено скачивание (" + payload.count +
+    " тренировок). Проверь папку «Загрузки». Если файла нет — используй «Поделиться JSON» или «Копировать JSON».");
+};
+el("shareBackup").onclick = async () => {
+  let payload;
+  try { payload = backupPayload(); }
+  catch (err) { backupStatus("Экспорт невозможен: " + err.message); return; }
+  const file = new File([payload.text], payload.name, {type:"application/json"});
+  if (typeof navigator.share !== "function" ||
+      (typeof navigator.canShare === "function" &&
+        !navigator.canShare({ files: [file] }))) {
+    backupStatus("Android не поддерживает передачу JSON-файла из этого окна. Используй «Копировать JSON».");
+    return;
+  }
+  try {
+    await navigator.share({ files:[file], title:"Резервная копия NGR" });
+    backupStatus("Открылось системное меню передачи: " + payload.count + " тренировок.");
+  } catch (err) {
+    backupStatus(err.name === "AbortError"
+      ? "Передача отменена. Данные не изменены."
+      : "Не удалось поделиться файлом. Используй «Копировать JSON»: " + err.message);
+  }
+};
+el("copyBackup").onclick = async () => {
+  let payload;
+  try { payload = backupPayload(); }
+  catch (err) { backupStatus("Экспорт невозможен: " + err.message); return; }
+  try {
+    if (!navigator.clipboard?.writeText)
+      throw Error("Буфер обмена недоступен в этом режиме");
+    await navigator.clipboard.writeText(payload.text);
+    backupStatus("Скопирован полный JSON (" + payload.count +
+      " тренировок). Вставь его в текстовый файл и сохрани с расширением .json.");
+  } catch (err) {
+    revealBackup(payload.text);
+    backupStatus("Автокопирование недоступно: " + err.message +
+      ". Открыт текст JSON — нажми «Выделить весь JSON» и скопируй вручную.");
+  }
 };
 el("import").onchange = async (e) => {
   const f = e.target.files[0];
@@ -418,3 +492,69 @@ function renderWorkoutAnalysis(result) {
   }
   return box;
 }
+
+/* Read-only on-device audit: no upload, no changes to past workouts. */
+el("auditButton").onclick = () => {
+  const box = el("auditResult");
+  box.replaceChildren();
+  let audit;
+  try { audit = TrainingAudit.summarize(DDXStore.history()); }
+  catch (err) { box.textContent = "Аудит недоступен: " + err.message; return; }
+  const header = document.createElement("p");
+  header.textContent = audit.sessions + " тренировок · " + audit.workSets +
+    " фактических рабочих подходов · " + audit.exercises + " упражнений";
+  box.append(header);
+  if (audit.sourceOnly || audit.stale) {
+    const warning=document.createElement("p");
+    warning.className="notice";
+    warning.setAttribute("role","alert");
+    warning.textContent=(
+      audit.sourceOnly
+        ? "В журнале только исходная запись, добавленная по прошлому отчёту. "
+        : ""
+    ) + (
+      audit.stale
+        ? "Последняя завершённая тренировка более 21 дня назад. "
+        : ""
+    ) + "Эти данные нельзя считать актуальной калибровкой рабочего веса. Проверь, в каком браузере или установленной копии приложения сохранена полная история. Не восстанавливай старый JSON поверх более полного журнала.";
+    box.append(warning);
+  }
+  if (!audit.items.length) {
+    const p = document.createElement("p");
+    p.textContent = "Завершённых рабочих подходов пока нет.";
+    box.append(p);
+    return;
+  }
+  for(const item of audit.items) {
+    const row = document.createElement("div");
+    row.className="session";
+    const title=document.createElement("strong");
+    title.textContent=item.name;
+    const fact=document.createElement("small");
+    fact.textContent="Последний факт: "+item.lastWeight+" кг × "+item.lastReps+
+      " · сложность "+(item.effort||"не указана")+"/6 · "+
+      new Date(item.start).toLocaleDateString("ru-RU")+
+      " · единицы: "+item.unit;
+    row.append(title,fact);
+    if(item.seeded){const mark=document.createElement("small");mark.textContent="Исходная запись по старому отчёту; не результат последней тренировки.";row.append(mark);}
+    if(item.mismatched || item.pain || item.inconsistent || !item.completed || item.effort>=5) {
+      const warn=document.createElement("p");
+      warn.textContent="Проверить: "+[
+        item.mismatched&&"единицы/тренажёр отличаются",
+        item.pain&&"есть отметка о дискомфорте",
+        item.inconsistent&&"разные веса в подходах",
+        !item.completed&&"неполный объём",
+        item.effort>=5&&"высокое усилие — не повышать автоматически"
+      ].filter(Boolean).join("; ");
+      row.append(warn);
+    }
+    box.append(row);
+  }
+  if(audit.unknown.length) {
+    const warning=document.createElement("p");
+    warning.textContent="Неопознанные упражнения в истории ("+audit.unknown.length+
+      "): "+audit.unknown.map(x=>x.name).join("; ")+
+      ". Проверь корректность названий через редактор истории.";
+    box.append(warning);
+  }
+};
