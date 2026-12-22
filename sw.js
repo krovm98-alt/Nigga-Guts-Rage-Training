@@ -4,6 +4,7 @@ const ASSETS = [
   "./workout-navigation.js",
   "./adaptive-plan.js",
   "./day-options.html",
+  "./training-audit.js",
   "./plan-ui.js",
   "./custom-data.js",
   "./custom.html",
