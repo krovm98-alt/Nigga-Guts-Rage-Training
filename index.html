@@ -543,8 +543,16 @@
           регулярно и храни её вне приложения.
         </p>
       </div>
-      <button id="export">СКАЧАТЬ РЕЗЕРВНУЮ КОПИЮ JSON</button
-      ><label class="filebtn"
+      <button id="export">СКАЧАТЬ РЕЗЕРВНУЮ КОПИЮ JSON</button>
+      <button id="shareBackup" class="secondary">ПОДЕЛИТЬСЯ JSON</button>
+      <button id="copyBackup" class="secondary">КОПИРОВАТЬ JSON</button>
+      <details id="manualBackup" class="notice">
+        <summary>Показать резервную копию для ручного копирования</summary>
+        <p>Если Android блокирует скачивание и отправку файла, скопируй JSON отсюда. Не вставляй его в импорт без необходимости.</p>
+        <textarea id="backupText" readonly aria-label="Резервная копия JSON" style="width:100%;min-height:180px;resize:vertical;overflow-wrap:anywhere"></textarea>
+        <button id="selectBackup" class="secondary">ВЫДЕЛИТЬ ВЕСЬ JSON</button>
+      </details>
+      <label class="filebtn"
         >ВОССТАНОВИТЬ ИЗ JSON<input
           id="import"
           type="file"
