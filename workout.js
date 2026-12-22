@@ -1074,7 +1074,9 @@ if (new URLSearchParams(location.search).has("new")) {
       ex: {},
     }),
   );
-  location.replace(KIND + ".html");
+  const requestedVariant = new URLSearchParams(location.search).get("variant");
+  location.replace(KIND + ".html" +
+    (requestedVariant ? "?variant=" + encodeURIComponent(requestedVariant) : ""));
 }
 let resetArm = false;
 function resetAll() {
