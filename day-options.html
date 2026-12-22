@@ -45,7 +45,14 @@
   document.getElementById("classic").href=day+".html";
   for(const [style,data] of Object.entries(AdaptivePlan.dayVariants[day])){
     const a=document.createElement("a");a.className="option";
-    a.href="custom.html?variant="+encodeURIComponent(day+"."+style);
+    // After an archived Custom session, launch a fresh draft without
+    // touching its historical record. Never discard an active Custom draft.
+    let finished=false;
+    try {
+      const current=JSON.parse(localStorage.getItem(DDXStore.sessionKey("custom"))||"null");
+      finished=!!current?.end;
+    } catch {}
+    a.href="custom.html?"+(finished?"new=1&":"")+"variant="+encodeURIComponent(day+"."+style);
     const type=document.createElement("small");type.textContent="ПРОГРАММА "+(day.toUpperCase());
     const name=document.createElement("strong");name.textContent=data.label;
     const desc=document.createElement("p");desc.textContent=data.description;
