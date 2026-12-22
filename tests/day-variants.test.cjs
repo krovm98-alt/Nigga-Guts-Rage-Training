@@ -63,5 +63,17 @@ test("read-only audit reports true working sets and detects unrecognized exercis
   assert.equal(s.items[0].lastWeight,50);
   assert.equal(s.items[0].effort,5);
   assert.equal(s.unknown.length,1);
+  assert.equal(s.sourceOnly,false);
+  assert.equal(s.stale,false);
   assert.equal(JSON.stringify(h),snapshot);
+});
+
+test("an old user-reported seed alone is flagged as stale history, not recent progress",()=>{
+  const c=setup(),now=Date.now();
+  const s=c.TrainingAudit.summarize([{id:"seeded_push_old",source:"user-supplied-report",
+    start:now-45*86400000,end:now-45*86400000+300000,
+    exercises:[]}],now);
+  assert.equal(s.sourceOnly,true);
+  assert.equal(s.stale,true);
+  assert.equal(s.sourceSessions,1);
 });
