@@ -4,6 +4,13 @@ test.beforeEach(async({context})=>{
 });
 test("backup can be selected as text without browser download, and leaves history untouched",async({page})=>{
   await page.goto("index.html");
+  await page.evaluate(()=>{
+    const now=Date.now();
+    localStorage.setItem("ddx_history_v1",JSON.stringify([{
+      id:"backup-test",kind:"custom",start:now-600000,end:now-1000,
+      exercises:[],report:""}
+    ]));
+  });
   const before=await page.evaluate(()=>localStorage.getItem("ddx_history_v1"));
   await page.locator("#manualBackup summary").click();
   const field=page.getByLabel("Резервная копия JSON");
