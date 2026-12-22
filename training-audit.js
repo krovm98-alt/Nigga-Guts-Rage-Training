@@ -5,6 +5,10 @@
     const sessions=(history||[]).filter(s=>Number.isFinite(s.start)&&s.start<=now)
       .sort((a,b)=>a.start-b.start);
     let workSets=0;
+    const sourceSessions=sessions.filter(s=>String(s.id||"").startsWith("seeded_") || s.source==="user-supplied-report").length;
+    const latestSessionStart=sessions.length?sessions[sessions.length-1].start:null;
+    const stale=latestSessionStart!==null && (now-latestSessionStart)>21*86400000;
+    const sourceOnly=!!sessions.length && sourceSessions===sessions.length;
     for(const s of sessions){
       for(const ex of s.exercises||[]){
         const id=DDXCatalog.identity(ex),catalog=DDXCatalog.get(id);
@@ -20,7 +24,8 @@
         const last=rows.at(-1),value={
           exerciseId:id,name:catalog.name,group:catalog.group,sets:rows.length,
           lastWeight:DDXStore.num(last.w),lastReps:DDXStore.num(last.r),
-          effort:last.e,start:s.start,
+          effort:last.e,start:s.start,source:s.source||"local-session",
+          seeded:String(s.id||"").startsWith("seeded_")||s.source==="user-supplied-report",
           unit:ex.unit||catalog.unit,equipment:ex.equipment||catalog.equipment,
           mismatched:!!((ex.unit&&ex.unit!==catalog.unit)||
             (ex.equipment&&ex.equipment!==catalog.equipment)),
@@ -33,6 +38,7 @@
     }
     const items=[...exercises.values()].sort((a,b)=>a.group.localeCompare(b.group,"ru")||a.name.localeCompare(b.name,"ru"));
     return {sessions:sessions.length,workSets,exercises:items.length,items,
+      sourceSessions,latestSessionStart,stale,sourceOnly,
       unknown:[...unknown.values()],generatedAt:now};
   }
   window.TrainingAudit={summarize};
