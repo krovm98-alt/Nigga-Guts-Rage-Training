@@ -430,6 +430,21 @@ el("auditButton").onclick = () => {
   header.textContent = audit.sessions + " тренировок · " + audit.workSets +
     " фактических рабочих подходов · " + audit.exercises + " упражнений";
   box.append(header);
+  if (audit.sourceOnly || audit.stale) {
+    const warning=document.createElement("p");
+    warning.className="notice";
+    warning.setAttribute("role","alert");
+    warning.textContent=(
+      audit.sourceOnly
+        ? "В журнале только исходная запись, добавленная по прошлому отчёту. "
+        : ""
+    ) + (
+      audit.stale
+        ? "Последняя завершённая тренировка более 21 дня назад. "
+        : ""
+    ) + "Эти данные нельзя считать актуальной калибровкой рабочего веса. Проверь, в каком браузере или установленной копии приложения сохранена полная история. Не восстанавливай старый JSON поверх более полного журнала.";
+    box.append(warning);
+  }
   if (!audit.items.length) {
     const p = document.createElement("p");
     p.textContent = "Завершённых рабочих подходов пока нет.";
@@ -447,6 +462,7 @@ el("auditButton").onclick = () => {
       new Date(item.start).toLocaleDateString("ru-RU")+
       " · единицы: "+item.unit;
     row.append(title,fact);
+    if(item.seeded){const mark=document.createElement("small");mark.textContent="Исходная запись по старому отчёту; не результат последней тренировки.";row.append(mark);}
     if(item.mismatched || item.pain || item.inconsistent || !item.completed || item.effort>=5) {
       const warn=document.createElement("p");
       warn.textContent="Проверить: "+[
