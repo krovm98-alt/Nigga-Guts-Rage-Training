@@ -15,6 +15,7 @@ test("backup can be selected as text without browser download, and leaves histor
   await page.locator("#manualBackup summary").click();
   const field=page.getByLabel("Резервная копия JSON");
   await expect(field).toBeVisible();
+  await expect(field).toHaveValue(/ddx-training-backup/);
   const payload=await field.inputValue();
   const parsed=JSON.parse(payload);
   expect(parsed.format).toBe("ddx-training-backup");
