@@ -1320,7 +1320,7 @@
       st.custom ||
       st.alt >= 0 ||
       st.skip ||
-      st.side ||
+      (st.side && x.unit !== "вес на сторону") ||
       id === "lateral_delt_machine"
     )
       return {
