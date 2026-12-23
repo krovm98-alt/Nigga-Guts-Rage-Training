@@ -54,12 +54,12 @@
     );
     const incompatible =
       !x ||
-      state.side ||
+      (state.side && x?.unit !== "вес на сторону") ||
       state.skip ||
       state.custom ||
       (state.alt != null && state.alt >= 0) ||
       exerciseId === "lateral_delt_machine" ||
-      !!recent?.side ||
+      !!(recent?.side && x?.unit !== "вес на сторону") ||
       !!(recent?.unit && recent.unit !== x.unit) ||
       !!(recent?.equipment && recent.equipment !== x.equipment);
     const result = {
