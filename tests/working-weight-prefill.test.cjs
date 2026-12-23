@@ -90,3 +90,23 @@ test("real Supine Press history is recognized in kg per side, not converted to t
        exerciseId:"chest_press",unit:"вес на сторону"}]}],now});
   assert.equal(invalidOther.estimatedWeight,null);
 });
+
+test("catalog shows actual delt-machine and lever-row logs instead of pretending no history",()=>{
+  const {c,data}=setup(),today=Date.now();
+  const make=(id,weight)=>{
+    const x=c.DDXCatalog.get(id);
+    return {id:"session-"+id,kind:"pull",start:today-100000,end:today-50000,
+      exercises:[{id,exerciseId:id,name:x.name,unit:x.unit,equipment:x.equipment,
+        rows:[1,2,3].map(()=>({type:"working",w:String(weight),r:"10",e:3,d:true}))}]};
+  };
+  data[c.DDXStore.HKEY]=JSON.stringify([make("lateral_delt_machine",18),make("one_arm_machine_row",20)]);
+  for (const [id,weight] of [["lateral_delt_machine","18×10"],["one_arm_machine_row","20×10"]]) {
+    const text=c.DDXCatalog.summary(c.DDXCatalog.get(id));
+    assert.match(text,/Выполнялось: фактический вес известен|Выполнялось: есть подтверждённая/);
+    assert.ok(text.includes(weight),id+": "+text);
+    assert.ok(!text.includes("Нет подтверждённых рабочих подходов"),text);
+  }
+  // An ambiguous machine scale must still NOT become an approved load.
+  const rec=c.DDXCatalog.reliable("lateral_delt_machine");
+  assert.equal(rec.weight,null);
+});
