@@ -170,7 +170,7 @@
           ...result, estimatedWeight:tentative,
           range:[tentative, minimum],
           sourceExerciseIds:comparable.map(v => v.x.id),
-          confidence:"low", requiresCalibration:false,
+          confidence:"low", requiresCalibration:true,
           reason:"ПРОБНЫЙ ОРИЕНТИР по другой нагрузке той же группы ("+
             comparable.map(v => v.x.name).join(", ")+
             "). Вес тренажёра может существенно отличаться; начни осторожно и откалибруй.",
