@@ -191,11 +191,9 @@ test("service worker update waits for confirmation and retains local data", asyn
     await reg.update();
   });
   await expect(
-    page.getByRole("button", { name: "Доступна новая версия — обновить" }),
+    page.getByRole("button", { name: "ПРОВЕРИТЬ ОБНОВЛЕНИЯ" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Доступна новая версия — обновить" })
-    .click();
+  await page.getByRole("button", { name: "ПРОВЕРИТЬ ОБНОВЛЕНИЯ" }).click();
   await page.waitForFunction(async () => {
     const keys = await caches.keys();
     return (
