@@ -1,4 +1,4 @@
-const CACHE = "guts-rage-v9-side-loads-1";
+const CACHE = "guts-rage-v9-side-loads-2";
 const ASSETS = [
   "./exercise-weight-estimator.js",
   "./workout-navigation.js",
