@@ -242,7 +242,8 @@
       // A valid confirmed goal must not be blocked by an estimator hint.
       // A low-confidence estimate is a visible, editable starting point,
       // never an approved progression or personal best.
-      if (!target && Number.isFinite(estimate.estimatedWeight) &&
+      if (!target && !estimate.requiresCalibration &&
+          Number.isFinite(estimate.estimatedWeight) &&
           estimate.estimatedWeight > 0)
         target = {
           weight: estimate.estimatedWeight,
