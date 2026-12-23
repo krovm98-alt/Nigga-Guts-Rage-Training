@@ -56,7 +56,8 @@
             Number.isFinite(DDXStore.num(r.r)) && DDXStore.num(r.r) > 0);
         const hurt = /боль|болит|дискомфорт|чувствуется/i.test(
           [e.notes, ...(e.tags || []), ...(e.why || [])].join(" "));
-        const compatible = !hurt && !e.skipped && !e.side &&
+        const compatible = !hurt && !e.skipped &&
+          (!e.side || x.unit === "вес на сторону") &&
           (!e.unit || e.unit === x.unit) &&
           (!e.equipment || e.equipment === x.equipment);
         const age = (now - recent.last.s.start) / 86400000;

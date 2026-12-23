@@ -57,3 +57,56 @@ test("saved draft receives only missing weights; manual or completed rows stay u
   assert.equal(st.rows[1].w,"44");
   assert.equal(st.rows[2].w,"54");
 });
+
+test("real Supine Press history is recognized in kg per side, not converted to two sides",()=>{
+  const {c,data}=setup(),x=c.DDXCatalog.get("supine_lever_press");
+  assert.equal(x.unit,"вес на сторону");
+  const now=Date.now();
+  const hist=[{id:"supine-21",kind:"custom",start:now-86400000,end:now-86300000,
+    exercises:[{id:"supine",exerciseId:x.id,name:x.name,unit:"вес на сторону",
+      equipment:x.equipment,side:true,
+      rows:[
+        {type:"trial",w:"10",r:"12",e:1,d:true},
+        {type:"working",w:"30",r:"9",e:3,d:true},
+        {type:"working",w:"35",r:"9",e:4,d:true},
+        {type:"working",w:"35",r:"9",e:5,d:true}
+      ]}]}];
+  data[c.DDXStore.HKEY]=JSON.stringify(hist);
+  const rec=c.DDXCatalog.reliable(x.id,{},hist);
+  assert.ok(rec.last);
+  assert.equal(rec.weight,null); // heavy and varying loads: no progression approval
+  const estimate=c.ExerciseEstimator.estimateWorkingWeight({exerciseId:x.id,history:hist,now});
+  assert.equal(estimate.estimatedWeight,30);
+  assert.equal(estimate.confidence,"low");
+  assert.match(estimate.reason,/Последний фактический/);
+  const state={rows:[{type:"working",w:"",r:"9",e:0,d:false}],
+    repMin:9,trialEnabled:false,side:false};
+  assert.equal(c.SessionProgression.prefill({exerciseId:x.id},state),true);
+  assert.equal(state.rows[0].w,"30");
+  assert.equal(state.workingSource.confidence,"low");
+  const invalidOther=c.ExerciseEstimator.estimateWorkingWeight({
+    exerciseId:"chest_press",
+    history:[{...hist[0],exercises:[{...hist[0].exercises[0],
+       exerciseId:"chest_press",unit:"вес на сторону"}]}],now});
+  assert.equal(invalidOther.estimatedWeight,null);
+});
+
+test("catalog shows actual delt-machine and lever-row logs instead of pretending no history",()=>{
+  const {c,data}=setup(),today=Date.now();
+  const make=(id,weight)=>{
+    const x=c.DDXCatalog.get(id);
+    return {id:"session-"+id,kind:"pull",start:today-100000,end:today-50000,
+      exercises:[{id,exerciseId:id,name:x.name,unit:x.unit,equipment:x.equipment,
+        rows:[1,2,3].map(()=>({type:"working",w:String(weight),r:"10",e:3,d:true}))}]};
+  };
+  data[c.DDXStore.HKEY]=JSON.stringify([make("lateral_delt_machine",18),make("one_arm_machine_row",20)]);
+  for (const [id,weight] of [["lateral_delt_machine","18×10"],["one_arm_machine_row","20×10"]]) {
+    const text=c.DDXCatalog.summary(c.DDXCatalog.get(id));
+    assert.match(text,/Выполнялось: фактический вес известен|Выполнялось: есть подтверждённая/);
+    assert.ok(text.includes(weight),id+": "+text);
+    assert.ok(!text.includes("Нет подтверждённых рабочих подходов"),text);
+  }
+  // An ambiguous machine scale must still NOT become an approved load.
+  const rec=c.DDXCatalog.reliable("lateral_delt_machine");
+  assert.equal(rec.weight,null);
+});

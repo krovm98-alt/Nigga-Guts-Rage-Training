@@ -367,6 +367,26 @@ function renderWeightRecommendation(e, d) {
         ? `Ориентир: ${st.workingSource.weight} кг · ${st.workingSource.source} · достоверность ${{ high: "высокая", medium: "средняя", low: "низкая" }[st.workingSource.confidence] || st.workingSource.confidence}`
         : estimate.reason,
     );
+    // Always display recorded work, even when its effort or units prevent
+    // automatic approval. A historical fact and a new target are different.
+    const logged = DDXCatalog.latest(result.exerciseId, h);
+    const loggedRows = logged ? DDXStore.workRows(logged.e) : [];
+    if (loggedRows.length) {
+      const current = DDXCatalog.get(result.exerciseId);
+      const comparable = current &&
+        (!logged.e.unit || logged.e.unit === current.unit) &&
+        (!logged.e.equipment || logged.e.equipment === current.equipment) &&
+        (!logged.e.side || current.unit === "вес на сторону");
+      const date = new Date(logged.s.start).toLocaleDateString("ru-RU");
+      text(
+        "p",
+        "Фактически выполнялось " + date + ": " +
+          loggedRows.map(r => r.w + " кг × " + r.r).join(", ") +
+          ". " + (comparable
+            ? "Это история, а не разрешение повышать нагрузку."
+            : "Единицы/оборудование требуют сверки; не переносить вес автоматически."),
+      );
+    }
     if (DDXStore.plannedRows(st).some((r) => r.manualWeight))
       text("p", "Рабочие значения изменены вручную.");
     if (Number.isFinite(estimate.estimatedWeight) &&

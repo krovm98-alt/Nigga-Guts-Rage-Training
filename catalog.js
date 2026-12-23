@@ -1171,22 +1171,22 @@
       name: "Supine Press — рычажный жим сидя",
       group: "Грудь",
       equipment: "тренажёр / блок",
-      unit: "сумма блинов на рычагах",
-      reference: "Проверь, что вес отмечается как сумма блинов, а не на сторону",
+      unit: "вес на сторону",
+      reference: "21.12: 30×9, 35×9, 35×9 кг на сторону; последние подходы тяжёлые",
       weight: null, reps: 8, goal: "Откалибровать на конкретном тренажёре",
       status: "требует калибровки", requiresConfirmation: true,
-      warning: "Отдельный ID от жима гантелей. Если вес отмечен на одну сторону, включи режим веса на сторону.",
+      warning: "Фактический результат 21.12 записан на одну сторону. Не удваивай цифру и не переносить с жима гантелей.",
     },
     {
       id: "incline_lever_press",
       name: "Рычажный жим на наклонной скамье",
       group: "Грудь",
       equipment: "тренажёр / блок",
-      unit: "сумма блинов на рычагах",
-      reference: "Не переносить килограммы с жима гантелей",
+      unit: "вес на сторону",
+      reference: "21.12: 30×8 ×3 кг на сторону, высокая сложность",
       weight: null, reps: 8, goal: "Откалибровать на конкретном тренажёре",
       status: "требует калибровки", requiresConfirmation: true,
-      warning: "Если блины указаны на сторону, уточни измерение; не суммировать автоматически.",
+      warning: "Записывай вес на одну сторону. Последние подходы были тяжёлыми: не повышать автоматически.",
     },
   );
   const related = {
@@ -1320,7 +1320,7 @@
       st.custom ||
       st.alt >= 0 ||
       st.skip ||
-      st.side ||
+      (st.side && x.unit !== "вес на сторону") ||
       id === "lateral_delt_machine"
     )
       return {
@@ -1350,7 +1350,7 @@
         reason: "Боль или дискомфорт: повышение отключено; укажи вес вручную",
       };
     if (
-      e.side ||
+      (e.side && x.unit !== "вес на сторону") ||
       (e.unit && e.unit !== x.unit) ||
       (e.equipment && e.equipment !== x.equipment)
     )
@@ -1382,33 +1382,42 @@
   }
   function summary(x, st = {}) {
     const rec = reliable(x.id, st);
+    const previous = rec.last?.e;
+    const observed = previous ? DDXStore.workRows(previous) : [];
+    const unitMatches = !previous || (
+      (!previous.unit || previous.unit === x.unit) &&
+      (!previous.equipment || previous.equipment === x.equipment) &&
+      (!previous.side || x.unit === "вес на сторону")
+    );
+    // A real workout remains a real workout even if the last set was heavy.
+    // "No approved weight increase" is NOT "never performed this exercise".
+    const observedFacts = observed.map((r) => r.w + "×" + r.r).join(", ");
+    const historyState = observed.length
+      ? unitMatches
+        ? rec.weight !== null
+          ? "Выполнялось: есть подтверждённая рабочая нагрузка"
+          : "Выполнялось: фактический вес известен, следующую нагрузку проверить"
+        : "Выполнялось: единицы или оборудование требуют сверки"
+      : "Нет подтверждённых рабочих подходов по этому ID";
     return [
       rec.last
-        ? "Последняя тренировка: " +
+        ? "Последняя запись: " +
           new Date(rec.last.s.start).toLocaleDateString("ru-RU") +
-          ". Последние выполненные веса: " +
-          (rec.facts ||
-            rec.last.DDXStore.plannedRows(e)
-              .filter((r) => r.d)
-              .map((r) => r.w + "×" + r.r)
-              .join(", ") ||
-            "нет")
+          ". Выполненные рабочие подходы: " + (observedFacts || "нет")
         : "Последняя тренировка: нет данных",
-      "Подтверждённый рабочий вес: " +
-        (rec.weight === null
-          ? "не определён"
-          : rec.weight +
-            " кг (" +
-            (rec.source === "DDX" ? "журнал" : "последняя тренировка") +
-            ")"),
+      rec.weight === null
+        ? observed.length
+          ? "Подтверждённого веса для повышения нет; последний фактический вес показан выше"
+          : "Подтверждённый рабочий вес: не определён"
+        : (rec.source === "DDX" ? "Исходный вес каталога" : "Подтверждённый рабочий вес") +
+          ": " + rec.weight + " кг",
       rec.reason,
-      "Исходный ориентир: " +
-        x.reference +
-        (x.requiresConfirmation ? " — Неподтверждённый" : ""),
+      historyState,
+      "Исходный ориентир каталога (не факт выполнения): " + x.reference,
       "Следующая цель из журнала: " + x.goal,
       "Целевые повторы: " + x.reps,
       x.unit,
-      x.status,
+      observed.length ? null : x.status,
       x.warning,
     ]
       .filter(Boolean)

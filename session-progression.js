@@ -19,7 +19,7 @@
         catalog = DDXCatalog.get(canonical);
       if (
         !catalog ||
-        e.side ||
+        (e.side && catalog.unit !== "вес на сторону") ||
         (e.unit && e.unit !== catalog.unit) ||
         (e.equipment && e.equipment !== catalog.equipment)
       )
@@ -258,7 +258,7 @@
       !catalog ||
       target.unit !== catalog.unit ||
       target.equipment !== catalog.equipment ||
-      state.side ||
+      (state.side && catalog.unit !== "вес на сторону") ||
       state.skip ||
       state.rows.some((r) => r.d)
     )
