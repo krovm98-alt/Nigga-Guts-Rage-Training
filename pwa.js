@@ -19,6 +19,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     let registration = null;
     let activating = false;
     let checking = false;
+    let wantsUpdate = false;
     const message = (s) => { status.textContent = s; };
     const activate = () => {
       if (activating || !registration?.waiting) return false;
@@ -34,8 +35,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     const onInstalled = (worker) => {
       worker?.addEventListener("statechange", () => {
         if (worker.state === "installed") {
-          if (!activate() && !navigator.serviceWorker.controller)
+          if (wantsUpdate && activate()) return;
+          if (!navigator.serviceWorker.controller)
             message("Приложение установлено для работы офлайн.");
+          else if (registration?.waiting)
+            message("Доступна новая версия. Нажми «Проверить обновления».");
         }
         if (worker.state === "redundant")
           message("Не удалось установить обновление. Попробуй ещё раз.");
@@ -55,6 +59,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         button.onclick = async () => {
           if (checking || activating) return;
           checking = true;
+          wantsUpdate = true;
           button.disabled = true;
           message("Проверяю GitHub Pages...");
           try {
