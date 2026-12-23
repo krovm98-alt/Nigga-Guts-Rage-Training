@@ -8,10 +8,10 @@ function setup() {
   vm.runInContext(fs.readFileSync("catalog.js", "utf8"), c);
   return c.window.DDXCatalog;
 }
-test("all 80 catalog exercises including the legacy Push fly have unique stable identities and seven groups", () => {
+test("all 85 catalog exercises including the legacy Push fly have unique stable identities and seven groups", () => {
   const c = setup();
-  assert.equal(c.items.length, 80);
-  assert.equal(new Set(c.items.map((x) => x.id)).size, 80);
+  assert.equal(c.items.length, 85);
+  assert.equal(new Set(c.items.map((x) => x.id)).size, 85);
   assert.equal(new Set(c.items.map((x) => x.group)).size, 7);
 });
 test("uncertain and ranged data never become confirmed weights", () => {

@@ -36,7 +36,7 @@ test("nine day/style variants exist, use canonical catalog IDs and reasonable se
 });
 test("45-degree hyper and plate-loaded seated press do not share canonical identity",()=>{
   const c=setup();
-  assert.equal(c.DDXCatalog.items.length,80);
+  assert.equal(c.DDXCatalog.items.length,85);
   const a=c.DDXCatalog.get("back_extension_45");
   const b=c.DDXCatalog.get("lever_seated_leg_press");
   assert.notEqual(a.unit,c.DDXCatalog.get("back_extension_machine").unit);

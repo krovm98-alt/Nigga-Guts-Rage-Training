@@ -34,7 +34,16 @@ test("unseen same-unit same-group machine receives conservative labelled startin
   assert.equal(e.confidence,"low");
   assert.ok(e.estimatedWeight>0&&e.estimatedWeight<41);
   assert.match(e.reason,/ПРОБНЫЙ ОРИЕНТИР/);
+  assert.equal(e.requiresCalibration,true);
+  dataGuard(c,h,id);
 });
+function dataGuard(c,history,id) {
+  c.localStorage.setItem(c.DDXStore.HKEY, JSON.stringify(history));
+  const state={rows:[{type:"working",w:"",r:"10",e:0,d:false}],
+    trialEnabled:false,repMin:10};
+  assert.equal(c.SessionProgression.prefill({exerciseId:id},state),false);
+  assert.equal(state.rows[0].w,"");
+}
 test("saved draft receives only missing weights; manual or completed rows stay unchanged",()=>{
   const {c,data}=setup(),h=history(c,"pec_deck",54,4);
   data[c.DDXStore.HKEY]=JSON.stringify(h);

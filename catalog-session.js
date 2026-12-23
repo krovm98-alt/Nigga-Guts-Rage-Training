@@ -369,7 +369,13 @@ function renderWeightRecommendation(e, d) {
     );
     if (DDXStore.plannedRows(st).some((r) => r.manualWeight))
       text("p", "Рабочие значения изменены вручную.");
-    if (estimate.range)
+    if (Number.isFinite(estimate.estimatedWeight) &&
+        estimate.estimatedWeight > 0 && estimate.requiresCalibration)
+      text(
+        "p",
+        `Предварительная проверочная нагрузка: около ${estimate.estimatedWeight} кг. Это НЕ рабочая цель, вес не заполнен автоматически. ${estimate.reason}`,
+      );
+    else if (estimate.range)
       text(
         "p",
         `Наблюдавшиеся веса близких упражнений: ${estimate.range.join("–")} кг · низкая достоверность, требуется проба.`,
