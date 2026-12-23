@@ -42,7 +42,7 @@ test("explicit first working row counts, skips excluded, legacy unchanged", () =
 });
 test("catalog metadata exists without fabricated results for additions", () => {
   const { c } = setup();
-  assert.equal(c.DDXCatalog.items.length, 80);
+  assert.equal(c.DDXCatalog.items.length, 85);
   for (const x of c.DDXCatalog.items) {
     assert.ok(x.technique);
     assert.ok(x.equipmentType);
