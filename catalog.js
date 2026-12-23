@@ -1382,33 +1382,42 @@
   }
   function summary(x, st = {}) {
     const rec = reliable(x.id, st);
+    const previous = rec.last?.e;
+    const observed = previous ? DDXStore.workRows(previous) : [];
+    const unitMatches = !previous || (
+      (!previous.unit || previous.unit === x.unit) &&
+      (!previous.equipment || previous.equipment === x.equipment) &&
+      (!previous.side || x.unit === "вес на сторону")
+    );
+    // A real workout remains a real workout even if the last set was heavy.
+    // "No approved weight increase" is NOT "never performed this exercise".
+    const observedFacts = observed.map((r) => r.w + "×" + r.r).join(", ");
+    const historyState = observed.length
+      ? unitMatches
+        ? rec.weight !== null
+          ? "Выполнялось: есть подтверждённая рабочая нагрузка"
+          : "Выполнялось: фактический вес известен, следующую нагрузку проверить"
+        : "Выполнялось: единицы или оборудование требуют сверки"
+      : "Нет подтверждённых рабочих подходов по этому ID";
     return [
       rec.last
-        ? "Последняя тренировка: " +
+        ? "Последняя запись: " +
           new Date(rec.last.s.start).toLocaleDateString("ru-RU") +
-          ". Последние выполненные веса: " +
-          (rec.facts ||
-            rec.last.DDXStore.plannedRows(e)
-              .filter((r) => r.d)
-              .map((r) => r.w + "×" + r.r)
-              .join(", ") ||
-            "нет")
+          ". Выполненные рабочие подходы: " + (observedFacts || "нет")
         : "Последняя тренировка: нет данных",
-      "Подтверждённый рабочий вес: " +
-        (rec.weight === null
-          ? "не определён"
-          : rec.weight +
-            " кг (" +
-            (rec.source === "DDX" ? "журнал" : "последняя тренировка") +
-            ")"),
+      rec.weight === null
+        ? observed.length
+          ? "Подтверждённого веса для повышения нет; последний фактический вес показан выше"
+          : "Подтверждённый рабочий вес: не определён"
+        : (rec.source === "DDX" ? "Исходный вес каталога" : "Подтверждённый рабочий вес") +
+          ": " + rec.weight + " кг",
       rec.reason,
-      "Исходный ориентир: " +
-        x.reference +
-        (x.requiresConfirmation ? " — Неподтверждённый" : ""),
+      historyState,
+      "Исходный ориентир каталога (не факт выполнения): " + x.reference,
       "Следующая цель из журнала: " + x.goal,
       "Целевые повторы: " + x.reps,
       x.unit,
-      x.status,
+      observed.length ? null : x.status,
       x.warning,
     ]
       .filter(Boolean)
