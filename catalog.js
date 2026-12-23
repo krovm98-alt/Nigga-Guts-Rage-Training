@@ -1350,7 +1350,7 @@
         reason: "Боль или дискомфорт: повышение отключено; укажи вес вручную",
       };
     if (
-      e.side ||
+      (e.side && x.unit !== "вес на сторону") ||
       (e.unit && e.unit !== x.unit) ||
       (e.equipment && e.equipment !== x.equipment)
     )
